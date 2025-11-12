@@ -1,0 +1,22 @@
+###
+# HTTP requests for quick manual testing via IntelliJ HTTP Client or REST Client.
+#
+# Usage:
+# - Start the Spring Boot app (default port 8080).
+# - Place the caret on a request and press the run gutter icon.
+# - Inspect responses and server logs.
+###
+
+GET http://localhost:8080/products/partial
+
+###
+POST http://localhost:8080/products
+Content-Type: application/x-www-form-urlencoded
+
+title=Manual%20Product&Vendor=Me&handle=manual
+
+###
+DELETE http://localhost:8080/products/1
+
+###
+GET http://localhost:8080/search/partial?q=legging

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--
+  Common <head> fragment for all pages.
+  Provides:
+  - Charset and viewport meta tags
+  - Dynamic <title> via Thymeleaf fragment parameter
+  - External minimal CSS and HTMX script
+  - Inline CSS for simple, consistent styling across templates
+  Usage: <head th:replace="~{fragments/head :: common-head('Page Title')}"></head>
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="common-head(title)">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title th:text="${title}">App</title>
+
+    <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/@awesome.me/webawesome@3.0.0/dist/webawesome.css"
+            onerror="this.onerror=null;this.href='https://unpkg.com/@awesome.me/webawesome@3.0.0/dist/webawesome.css'"
+    />
+
+    <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+
+    <style>
+        :root {
+            --primary: var(--wa-color-primary, #2563eb);
+            --border: var(--wa-color-neutral-200, #e5e7eb);
+            --text-dark: var(--wa-color-neutral-800, #374151);
+            --radius: var(--wa-radius-md, 6px);
+            --space-sm: var(--wa-space-sm, 8px);
+            --space-md: var(--wa-space-md, 14px);
+        }
+        header{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        nav a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+        nav a:hover { text-decoration: underline; }
+
+        body {
+            font-family: var(--wa-font-family, ui-sans-serif, system-ui, Roboto, Arial);
+            margin: var(--wa-space-lg, 24px);
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: var(--wa-space-sm);
+        }
+        th, td {
+            border-bottom: 1px solid var(--border);
+            padding: var(--space-sm) var(--space-md);
+        }
+        thead th {
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        button, wa-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            padding: var(--space-sm) var(--space-md);
+            cursor: pointer;
+        }
+        button:hover { opacity: 0.9; }
+    </style>
+</head>
+</html>

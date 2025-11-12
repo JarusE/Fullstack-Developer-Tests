@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+  Thymeleaf fragment that renders <tr> rows for the products table.
+  Expected model attributes:
+  - products: java.util.List of Product records.
+  Notes:
+  - When empty, a single row with "No products" message is shown.
+  - Action buttons:
+    * Update: navigates to /products/{id}/edit
+    * Delete: uses HTMX (hx-delete) to remove the row server-side and
+      refreshes the #rows tbody via innerHTML swap.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="rows">
+    <tr th:if="${#lists.isEmpty(products)}">
+        <td colspan="3" style="opacity:.6;">No products</td>
+    </tr>
+
+    <tr th:each="p : ${products}">
+        <td th:text="${p.title()}">Title</td>
+        <td th:text="${p.vendor()}">Vendor</td>
+        <td style="display:flex; gap:.5rem; align-items:center;">
+            <a th:href="@{|/products/${p.id()}/edit|}" class="wa-btn">Update</a>
+            <wa-button
+                    class="secondary"
+                    th:hx-delete="@{|/products/${p.id()}|}"
+                    hx-target="#rows"
+                    hx-swap="innerHTML"
+                    hx-confirm="Delete this product?">
+                Delete
+            </wa-button>
+        </td>
+    </tr>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!--
+  Edit page for a single product.
+  - Displays a form to update product fields; posts back to /products/{id}.
+  - Lists product variants beneath the form.
+  - Uses a custom <wa-button> element; a small script translates its click into
+    a normal form submission for compatibility.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/head :: common-head('Edit Product')}"></head>
+<body>
+<div class="container">
+    <h1>Edit Product</h1>
+
+    <form th:action="@{|/products/${product.id}|}" method="post">
+        <input type="text" name="title"  th:value="${product.title}"  placeholder="Title"  required />
+        <input type="text" name="vendor" th:value="${product.vendor}" placeholder="Vendor"/>
+        <input type="text" name="handle" th:value="${product.handle}" placeholder="Handle" />
+        <wa-button type="submit">Save</wa-button>
+        <a th:href="@{/}" class="wa-btn" style="margin-left:.5rem;">Back</a>
+    </form>
+
+    <h3 style="margin-top:1.25rem;">Variants</h3>
+    <ul>
+        <li th:each="v : ${variants}" th:text="${v.title} + ' — $' + ${v.price}">Variant</li>
+    </ul>
+</div>
+
+<script>
+    document.addEventListener('click', (e) => {
+        const submitBtn = e.target.closest('wa-button[type="submit"]');
+        if (submitBtn) {
+            const form = submitBtn.closest('form');
+            if (form) form.requestSubmit();
+        }
+    });
+</script>
+</body>
+</html>

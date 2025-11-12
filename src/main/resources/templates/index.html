@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!--
+  Index page listing products and providing actions to create, update, and delete.
+  Technologies:
+  - Thymeleaf: server-side templating; uses a head fragment and inserts table rows.
+  - HTMX: progressively enhances UX to load rows asynchronously and submit forms.
+  Key elements:
+  - "Load Products" button triggers GET /products/partial and swaps #rows content.
+  - Add product form posts to /products and updates table rows on success.
+  - Delete buttons (in row fragment) use hx-delete and a confirmation dialog.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/head :: common-head('Products')}"></head>
+<body>
+<div class="container">
+    <header>
+        <h1>Products</h1>
+        <nav>
+            <a th:href="@{/search}">Search</a>
+        </nav>
+    </header>
+
+    <div style="margin-bottom:1rem;">
+        <button
+                hx-get="/products/partial?limit=50"
+                hx-target="#rows"
+                hx-swap="innerHTML">
+            Load Products
+        </button>
+    </div>
+
+    <table>
+        <thead>
+        <tr><th>Title</th><th>Vendor</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="rows" th:insert="~{fragments/product-rows :: rows}">
+        <tr><td colspan="3">Loading...</td></tr>
+        </tbody>
+    </table>
+
+    <h3 style="margin-top:1.5rem;">Add product</h3>
+    <form
+            hx-post="/products"
+            hx-target="#rows"
+            hx-swap="innerHTML"
+            hx-on::after-request="this.reset()"
+    >
+        <input type="text" name="title" placeholder="Title" required />
+        <input type="text" name="vendor" placeholder="Vendor" />
+        <input type="text" name="handle" placeholder="Handle" />
+        <button type="submit">Add</button>
+    </form>
+</div>
+
+<dialog id="confirmDelete">
+    <form method="dialog">
+        <p>Delete this product?</p>
+        <div style="display:flex;gap:.5rem;">
+            <button id="confirmYes" type="button">Yes</button>
+            <button id="confirmNo"  type="button" class="secondary">No</button>
+        </div>
+    </form>
+</dialog>
+
+<script>
+    document.addEventListener("click", (e) => {
+        const submitBtn = e.target.closest("button[type='submit']");
+        if (submitBtn) {
+            const form = submitBtn.closest("form");
+            if (form) form.requestSubmit();
+        }
+    });
+
+    document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-delete-id]");
+        if (!btn) return;
+
+        const id = btn.getAttribute("data-delete-id");
+        const dlg = document.getElementById("confirmDelete");
+        dlg.showModal();
+
+        const yes = document.getElementById("confirmYes");
+        const no = document.getElementById("confirmNo");
+
+        const onYes = async () => {
+            try {
+                await fetch(`/products/${id}`, { method: "DELETE" });
+                await htmx.ajax("GET", "/products/partial?limit=50", {
+                    target: "#rows",
+                    swap: "innerHTML",
+                });
+            } finally {
+                dlg.close();
+            }
+            yes.removeEventListener("click", onYes);
+            no.removeEventListener("click", onNo);
+        };
+
+        const onNo = () => {
+            dlg.close();
+            yes.removeEventListener("click", onYes);
+            no.removeEventListener("click", onNo);
+        };
+
+        yes.addEventListener("click", onYes, { once: true });
+        no.addEventListener("click", onNo, { once: true });
+    });
+
+    document.body.addEventListener("htmx:afterSwap", (evt) => {
+        console.log("HTMX swap done", evt);
+    });
+    document.body.addEventListener("htmx:targetError", (evt) => {
+        console.error("Target error:", evt.detail);
+    });
+</script>
+</body>
+</html>

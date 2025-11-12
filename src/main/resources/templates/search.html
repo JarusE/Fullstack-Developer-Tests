@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!--
+  Search page that filters products by title.
+  - The text input uses HTMX to GET /products/search with a debounce and swaps
+    the table body (#rows) using the shared product rows fragment.
+  - Uses the common <head> fragment for consistent styling and scripts.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/head :: common-head('Search')}"></head>
+<body>
+<div class="container">
+    <header>
+        <h1>Search Products</h1>
+        <nav><a th:href="@{/}">Back to list</a></nav>
+    </header>
+
+    <input
+    type="text"
+    name="q"
+    placeholder="Search products..."
+    hx-get="/products/search"
+    hx-trigger="keyup changed delay:300ms"
+    hx-target="#rows"
+    hx-swap="innerHTML"
+    style="width:100%; padding:8px; margin-bottom:1rem; border:1px solid #ccc; border-radius:6px;"
+    />
+
+    <table>
+        <thead>
+            <tr><th>Title</th><th>Vendor</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="rows" th:insert="~{fragments/product-rows :: rows}">
+            <tr><td colspan="3">Start typing to search...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    document.body.addEventListener("htmx:afterSwap",(evt) => {
+        console.log("Search results updated", evt);
+    });
+</script>
+</body>
+</html>
